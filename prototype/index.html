@@ -72,6 +72,120 @@
     <h1>番茄炒蛋</h1>
     <p>開火前花約兩分鐘記住順序。先讀一遍做法，收起來，再憑記憶答三題。</p>
 
+    <details id="recipe" open>
+      <summary>一人份做法</summary>
+      <p>準備中型番茄 1 顆、蛋 2 顆、食用油約 2 小匙、鹽少許。</p>
+      <ol>
+        <li>洗番茄、切小塊。把蛋打進碗裡，加一小撮鹽打散。</li>
+        <li>鍋裡放約 1 小匙油，用中火加熱。倒入蛋液，用鍋鏟輕推，炒到沒有流動的蛋液，先盛到乾淨的盤子。</li>
+        <li>鍋裡再放約 1 小匙油，用中火炒番茄，直到變軟、出汁。</li>
+        <li>把蛋倒回鍋裡拌勻，關火後試味，再決定要不要補一點鹽。</li>
+      </ol>
+      <p>記順序：蛋先炒好盛起 → 番茄炒軟出汁 → 蛋回鍋。</p>
+      <p>實作時，看到蛋液不再流動就能盛起。用手感受鍋鏟把蛋推成塊。聞到焦味就先關火，最後用乾淨的湯匙試味。</p>
+    </details>
+
+    <section aria-labelledby="practice-title">
+      <h2 id="practice-title" tabindex="-1">準備好就開始</h2>
+      <button id="start" type="button">收起做法，開始回想</button>
+      <div id="choices" role="group" aria-labelledby="practice-title"></div>
+      <p id="feedback" role="status"></p>
+      <button id="next" type="button" hidden>下一題</button>
+    </section>
+
+    <details>
+      <summary>番茄怎麼挑？切多了怎麼辦？</summary>
+      <p>挑表皮完整、沒有發霉或滲汁的番茄。切剩的番茄用乾淨的密封盒冷藏，切開後兩小時內放進冰箱，隔天可以加進湯或炒菜。</p>
+    </details>
   </main>
+
+  <script>
+    const questions = [
+      {
+        prompt: "蛋打散、番茄切好後，哪一樣先下鍋？",
+        options: ["先炒蛋", "先炒番茄", "番茄和蛋一起倒"],
+        answer: 0,
+        tip: "先炒蛋。等蛋液不再流動，就先盛到乾淨的盤子。"
+      },
+      {
+        prompt: "蛋已經盛起來了。番茄要炒到什麼樣子？",
+        options: ["表面沾到油就好", "變軟、出汁", "完全炒乾"],
+        answer: 1,
+        tip: "把番茄炒到變軟、出汁，再讓蛋回鍋。"
+      },
+      {
+        prompt: "番茄炒軟出汁了，接下來要做什麼？",
+        options: ["再打入一顆生蛋", "把鍋裡的汁倒掉", "把炒好的蛋倒回去拌勻"],
+        answer: 2,
+        tip: "把炒好的蛋倒回去拌勻，關火後再試味。"
+      }
+    ];
+
+    const recipe = document.querySelector("#recipe");
+    const title = document.querySelector("#practice-title");
+    const start = document.querySelector("#start");
+    const choices = document.querySelector("#choices");
+    const feedback = document.querySelector("#feedback");
+    const next = document.querySelector("#next");
+
+    let answered = 0;
+    let correct = 0;
+
+    function checkAnswer(question, selected) {
+      const isCorrect = selected === question.answer;
+      answered += 1;
+      if (isCorrect) correct += 1;
+
+      for (const button of choices.querySelectorAll("button")) {
+        button.disabled = true;
+      }
+
+      feedback.textContent = `${isCorrect ? "答對了！" : "再記一次。"}${question.tip}`;
+      next.textContent = answered === questions.length ? "看練習結果" : "下一題";
+      next.hidden = false;
+      next.focus();
+    }
+
+    function showQuestion() {
+      const question = questions[answered];
+      title.textContent = question.prompt;
+      feedback.textContent = "";
+      choices.replaceChildren();
+      next.hidden = true;
+
+      question.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = option;
+        button.addEventListener("click", () => checkAnswer(question, index));
+        choices.append(button);
+      });
+
+      title.focus();
+    }
+
+    start.addEventListener("click", () => {
+      answered = 0;
+      correct = 0;
+      recipe.open = false;
+      start.hidden = true;
+      showQuestion();
+    });
+
+    next.addEventListener("click", () => {
+      if (answered < questions.length) {
+        showQuestion();
+        return;
+      }
+
+      choices.replaceChildren();
+      next.hidden = true;
+      title.textContent = "這一輪完成了";
+      feedback.textContent = `你答對了 ${correct}／${questions.length} 題。試著說一遍：先炒蛋盛起，再炒番茄，最後讓蛋回鍋。`;
+      start.textContent = "再練一輪";
+      start.hidden = false;
+      title.focus();
+    });
+  </script>
 </body>
 </html>
