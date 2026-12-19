@@ -91,6 +91,7 @@
       <button id="start" type="button">收起做法，開始回想</button>
       <div id="choices" role="group" aria-labelledby="practice-title"></div>
       <p id="feedback" role="status"></p>
+      <ul id="review" hidden aria-label="需要複習的步驟"></ul>
       <button id="next" type="button" hidden>下一題</button>
     </section>
 
@@ -130,6 +131,9 @@
     const feedback = document.querySelector("#feedback");
     const next = document.querySelector("#next");
 
+    const review = document.querySelector("#review");
+    let mistakes = [];
+
     let answered = 0;
     let correct = 0;
 
@@ -142,6 +146,7 @@
       const isCorrect = selected === question.answer;
       answered += 1;
       if (isCorrect) correct += 1;
+      else mistakes.push(question);
 
       for (const button of choices.querySelectorAll("button")) {
         button.disabled = true;
@@ -175,6 +180,9 @@
     start.addEventListener("click", () => {
       answered = 0;
       correct = 0;
+      mistakes = [];
+      review.replaceChildren();
+      review.hidden = true;
       recipe.open = false;
       start.hidden = true;
       showProgress();
@@ -190,7 +198,14 @@
       choices.replaceChildren();
       next.hidden = true;
       title.textContent = "這一輪完成了";
-      feedback.textContent = `你答對了 ${correct}／${questions.length} 題。試著說一遍：先炒蛋盛起，再炒番茄，最後讓蛋回鍋。`;
+      feedback.textContent = `你答對了 ${correct}／${questions.length} 題。${mistakes.length ? "下次下廚前，再看看這些步驟：" : "全部答對！你已記住順序，可以開始下廚了。"}`;
+      review.replaceChildren();
+      mistakes.forEach(question => {
+        const item = document.createElement("li");
+        item.textContent = question.tip;
+        review.append(item);
+      });
+      review.hidden = mistakes.length === 0;
       start.textContent = "再練一輪";
       start.hidden = false;
       title.focus();
