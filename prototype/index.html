@@ -89,6 +89,7 @@
     </details>
 
     <section aria-labelledby="practice-title">
+      <p id="last-practice">還沒有完成的答題紀錄。</p>
       <p id="progress" role="status">本輪進度：已答 0／3 題，答對 0 題</p>
       <h2 id="practice-title" tabindex="-1">準備好就開始</h2>
       <button id="start" type="button">收起做法，開始回想</button>
@@ -122,6 +123,7 @@
         <button type="submit">記錄這次成果</button>
       </form>
       <p id="cooking-result" role="status">還沒有下廚紀錄。</p>
+      <p id="storage-status" role="status">最近一次答題與下廚成果會保留在這個瀏覽器；清除網站資料或換瀏覽器後不會保留。</p>
     </section>
 
     <details>
@@ -159,6 +161,44 @@
     const resultForm = document.querySelector("#result-form");
     const cookingResult = document.querySelector("#cooking-result");
     let latestCooking = null;
+    let latestPractice = null;
+    const storageKey = "tomato-egg-practice-v1";
+    const storageStatus = document.querySelector("#storage-status");
+    function validDate(value) {
+      return typeof value === "string" && Number.isFinite(Date.parse(value));
+    }
+    function showLastPractice() {
+      if (!latestPractice) return;
+      const date = new Date(latestPractice.date).toLocaleString("zh-TW");
+      document.querySelector("#last-practice").textContent = `上次答題：${date}，答對 ${latestPractice.correct}／${questions.length} 題。`;
+    }
+    function saveResults() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ latestCooking, latestPractice }));
+        storageStatus.textContent = "已儲存在這個瀏覽器。清除網站資料或換瀏覽器後不會保留。";
+      } catch {
+        storageStatus.textContent = "瀏覽器目前無法儲存；這次成果只會顯示到關閉或重新整理頁面為止。";
+      }
+    }
+    function loadResults() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (!saved) return;
+        if (saved.latestCooking && validDate(saved.latestCooking.date) &&
+            Object.hasOwn(outcomeLabels, saved.latestCooking.outcome)) {
+          latestCooking = saved.latestCooking;
+          showCookingResult();
+        }
+        if (saved.latestPractice && validDate(saved.latestPractice.date) &&
+            Number.isInteger(saved.latestPractice.correct) &&
+            saved.latestPractice.correct >= 0 && saved.latestPractice.correct <= questions.length) {
+          latestPractice = saved.latestPractice;
+          showLastPractice();
+        }
+      } catch {
+        storageStatus.textContent = "目前無法讀取舊紀錄，你仍可開始新的練習。";
+      }
+    }
     function showCookingResult() {
       if (!latestCooking) return;
       const date = new Date(latestCooking.date).toLocaleString("zh-TW");
@@ -170,8 +210,11 @@
       if (!Object.hasOwn(outcomeLabels, outcome)) return;
       latestCooking = { date: new Date().toISOString(), outcome };
       showCookingResult();
+      saveResults();
       resultForm.reset();
     });
+
+    loadResults();
 
     const cookingSteps = Array.from(document.querySelectorAll("#recipe li"), item => item.textContent);
     const cooking = document.querySelector("#cooking");
@@ -289,6 +332,9 @@
       choices.replaceChildren();
       next.hidden = true;
       title.textContent = "這一輪完成了";
+      latestPractice = { date: new Date().toISOString(), correct };
+      showLastPractice();
+      saveResults();
       feedback.textContent = `你答對了 ${correct}／${questions.length} 題。${mistakes.length ? "下次下廚前，再看看這些步驟：" : "全部答對！你已記住順序，可以開始下廚了。"}`;
       review.replaceChildren();
       mistakes.forEach(question => {
