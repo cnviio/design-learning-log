@@ -65,6 +65,8 @@
     summary { font-weight: bold; cursor: pointer; }
     #feedback { font-weight: bold; }
     #cooking-step { font-size: 1.35rem; }
+    label { display: block; padding-block: .65rem; cursor: pointer; }
+    fieldset { border: 1px solid #ddc8b6; border-radius: .65rem; }
     [hidden] { display: none; }
   </style>
 </head>
@@ -108,6 +110,20 @@
       </div>
     </section>
 
+    <section aria-labelledby="result-title">
+      <h2 id="result-title">記錄這次下廚成果</h2>
+      <p>實際做完再填；只完成答題不算下廚完成。</p>
+      <form id="result-form">
+        <fieldset>
+          <legend>這次做番茄炒蛋，有看食譜嗎？</legend>
+          <label><input type="radio" name="outcome" value="independent" required> 不看食譜完成</label>
+          <label><input type="radio" name="outcome" value="guided" required> 有參考做法完成</label>
+        </fieldset>
+        <button type="submit">記錄這次成果</button>
+      </form>
+      <p id="cooking-result" role="status">還沒有下廚紀錄。</p>
+    </section>
+
     <details>
       <summary>番茄怎麼挑？切多了怎麼辦？</summary>
       <p>挑表皮完整、沒有發霉或滲汁的番茄。切剩的番茄用乾淨的密封盒冷藏，切開後兩小時內放進冰箱，隔天可以加進湯或炒菜。</p>
@@ -135,6 +151,27 @@
         tip: "把炒好的蛋倒回去拌勻，關火後再試味。"
       }
     ];
+
+    const outcomeLabels = {
+      independent: "不看食譜完成",
+      guided: "有參考做法完成"
+    };
+    const resultForm = document.querySelector("#result-form");
+    const cookingResult = document.querySelector("#cooking-result");
+    let latestCooking = null;
+    function showCookingResult() {
+      if (!latestCooking) return;
+      const date = new Date(latestCooking.date).toLocaleString("zh-TW");
+      cookingResult.textContent = `最近一次：${date}，${outcomeLabels[latestCooking.outcome]}。`;
+    }
+    resultForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const outcome = new FormData(resultForm).get("outcome");
+      if (!Object.hasOwn(outcomeLabels, outcome)) return;
+      latestCooking = { date: new Date().toISOString(), outcome };
+      showCookingResult();
+      resultForm.reset();
+    });
 
     const cookingSteps = Array.from(document.querySelectorAll("#recipe li"), item => item.textContent);
     const cooking = document.querySelector("#cooking");
