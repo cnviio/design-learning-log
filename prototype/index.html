@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>番茄炒蛋｜開火前練習</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #28221e;
+      background: #fff6e9;
+      line-height: 1.65;
+    }
+
+    body { margin: 0; }
+
+    main {
+      max-width: 40rem;
+      margin: auto;
+      padding: clamp(1rem, 5vw, 2.5rem);
+    }
+
+    h1, h2 { line-height: 1.25; }
+    h1 { font-size: clamp(2rem, 8vw, 3.5rem); }
+
+    section, details {
+      background: #fff;
+      border: 1px solid #ddc8b6;
+      border-radius: 1rem;
+      padding: 1rem;
+      margin-block: 1rem;
+    }
+
+    ol { padding-inline-start: 1.5rem; }
+    li + li { margin-top: .55rem; }
+
+    button {
+      display: block;
+      width: 100%;
+      min-height: 48px;
+      margin-block: .65rem;
+      padding: .65rem .85rem;
+      border: 2px solid #80351f;
+      border-radius: .65rem;
+      background: #80351f;
+      color: #fff;
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: #f7e6da;
+      color: #44291f;
+      border-color: #c6a48f;
+      cursor: default;
+    }
+
+    button:focus-visible, summary:focus-visible, h2:focus-visible {
+      outline: 3px solid #185e4a;
+      outline-offset: 3px;
+    }
+
+    summary { font-weight: bold; cursor: pointer; }
+    #feedback { font-weight: bold; }
+    #cooking-step { font-size: 1.35rem; }
+    label { display: block; padding-block: .65rem; cursor: pointer; }
+    fieldset { border: 1px solid #ddc8b6; border-radius: .65rem; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>番茄炒蛋</h1>
+    <p>開火前花約兩分鐘記住順序。先讀一遍做法，收起來，再憑記憶答三題。</p>
+
+    <details id="recipe" open>
+      <summary>一人份做法</summary>
+      <p>準備中型番茄 1 顆、蛋 2 顆、食用油約 2 小匙、鹽少許。</p>
+      <ol>
+        <li>洗番茄、切小塊。把蛋打進碗裡，加一小撮鹽打散。</li>
+        <li>鍋裡放約 1 小匙油，用中火加熱。倒入蛋液，用鍋鏟輕推，炒到沒有流動的蛋液，先盛到乾淨的盤子。</li>
+        <li>鍋裡再放約 1 小匙油，用中火炒番茄，直到變軟、出汁。</li>
+        <li>把蛋倒回鍋裡拌勻，關火後試味，再決定要不要補一點鹽。</li>
+      </ol>
+      <p>記順序：蛋先炒好盛起 → 番茄炒軟出汁 → 蛋回鍋。</p>
+      <p>實作時，看到蛋液不再流動就能盛起。用手感受鍋鏟把蛋推成塊。聞到焦味就先關火，最後用乾淨的湯匙試味。</p>
+    </details>
+
+    <section aria-labelledby="practice-title">
+      <p id="last-practice">還沒有完成的答題紀錄。</p>
+      <p id="progress" role="status">本輪進度：已答 0／3 題，答對 0 題</p>
+      <h2 id="practice-title" tabindex="-1">準備好就開始</h2>
+      <button id="start" type="button">收起做法，開始回想</button>
+      <div id="choices" role="group" aria-labelledby="practice-title"></div>
+      <p id="feedback" role="status"></p>
+      <ul id="review" hidden aria-label="需要複習的步驟"></ul>
+      <button id="next" type="button" hidden>下一題</button>
+    </section>
+
+    <section aria-labelledby="cooking-title">
+      <h2 id="cooking-title" tabindex="-1">開始下廚</h2>
+      <p>備好食材後，一次看一個步驟。也可以直接憑記憶試做。</p>
+      <button id="cook-start" type="button">開始逐步料理</button>
+      <div id="cooking" hidden>
+        <p id="cooking-progress" role="status"></p>
+        <p id="cooking-step"></p>
+        <button id="cook-prev" type="button">上一步</button>
+        <button id="cook-next" type="button">下一步</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="result-title">
+      <h2 id="result-title">記錄這次下廚成果</h2>
+      <p>實際做完再填；只完成答題不算下廚完成。</p>
+      <form id="result-form">
+        <fieldset>
+          <legend>這次做番茄炒蛋，有看食譜嗎？</legend>
+          <label><input type="radio" name="outcome" value="independent" required> 不看食譜完成</label>
+          <label><input type="radio" name="outcome" value="guided" required> 有參考做法完成</label>
+        </fieldset>
+        <button type="submit">記錄這次成果</button>
+      </form>
+      <p id="cooking-result" role="status">還沒有下廚紀錄。</p>
+      <p id="storage-status" role="status">最近一次答題與下廚成果會保留在這個瀏覽器；清除網站資料或換瀏覽器後不會保留。</p>
+    </section>
+
+    <details>
+      <summary>番茄怎麼挑？切多了怎麼辦？</summary>
+      <p>挑表皮完整、沒有發霉或滲汁的番茄。切剩的番茄用乾淨的密封盒冷藏，切開後兩小時內放進冰箱，隔天可以加進湯或炒菜。</p>
+    </details>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        prompt: "蛋打散、番茄切好後，哪一樣先下鍋？",
+        options: ["先炒蛋", "先炒番茄", "番茄和蛋一起倒"],
+        answer: 0,
+        tip: "先炒蛋。等蛋液不再流動，就先盛到乾淨的盤子。"
+      },
+      {
+        prompt: "蛋已經盛起來了。番茄要炒到什麼樣子？",
+        options: ["表面沾到油就好", "變軟、出汁", "完全炒乾"],
+        answer: 1,
+        tip: "把番茄炒到變軟、出汁，再讓蛋回鍋。"
+      },
+      {
+        prompt: "番茄炒軟出汁了，接下來要做什麼？",
+        options: ["再打入一顆生蛋", "把鍋裡的汁倒掉", "把炒好的蛋倒回去拌勻"],
+        answer: 2,
+        tip: "把炒好的蛋倒回去拌勻，關火後再試味。"
+      }
+    ];
+
+    const outcomeLabels = {
+      independent: "不看食譜完成",
+      guided: "有參考做法完成"
+    };
+    const resultForm = document.querySelector("#result-form");
+    const cookingResult = document.querySelector("#cooking-result");
+    let latestCooking = null;
+    let latestPractice = null;
+    const storageKey = "tomato-egg-practice-v1";
+    const storageStatus = document.querySelector("#storage-status");
+    function validDate(value) {
+      return typeof value === "string" && Number.isFinite(Date.parse(value));
+    }
+    function showLastPractice() {
+      if (!latestPractice) return;
+      const date = new Date(latestPractice.date).toLocaleString("zh-TW");
+      document.querySelector("#last-practice").textContent = `上次答題：${date}，答對 ${latestPractice.correct}／${questions.length} 題。`;
+    }
+    function saveResults() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ latestCooking, latestPractice }));
+        storageStatus.textContent = "已儲存在這個瀏覽器。清除網站資料或換瀏覽器後不會保留。";
+      } catch {
+        storageStatus.textContent = "瀏覽器目前無法儲存；這次成果只會顯示到關閉或重新整理頁面為止。";
+      }
+    }
+    function loadResults() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (!saved) return;
+        if (saved.latestCooking && validDate(saved.latestCooking.date) &&
+            Object.hasOwn(outcomeLabels, saved.latestCooking.outcome)) {
+          latestCooking = saved.latestCooking;
+          showCookingResult();
+        }
+        if (saved.latestPractice && validDate(saved.latestPractice.date) &&
+            Number.isInteger(saved.latestPractice.correct) &&
+            saved.latestPractice.correct >= 0 && saved.latestPractice.correct <= questions.length) {
+          latestPractice = saved.latestPractice;
+          showLastPractice();
+        }
+      } catch {
+        storageStatus.textContent = "目前無法讀取舊紀錄，你仍可開始新的練習。";
+      }
+    }
+    function showCookingResult() {
+      if (!latestCooking) return;
+      const date = new Date(latestCooking.date).toLocaleString("zh-TW");
+      cookingResult.textContent = `最近一次：${date}，${outcomeLabels[latestCooking.outcome]}。`;
+    }
+    resultForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const outcome = new FormData(resultForm).get("outcome");
+      if (!Object.hasOwn(outcomeLabels, outcome)) return;
+      latestCooking = { date: new Date().toISOString(), outcome };
+      showCookingResult();
+      saveResults();
+      resultForm.reset();
+    });
+
+    loadResults();
+
+    const cookingSteps = Array.from(document.querySelectorAll("#recipe li"), item => item.textContent);
+    const cooking = document.querySelector("#cooking");
+    const cookingTitle = document.querySelector("#cooking-title");
+    const cookStart = document.querySelector("#cook-start");
+    const cookPrev = document.querySelector("#cook-prev");
+    const cookNext = document.querySelector("#cook-next");
+    let cookingIndex = 0;
+
+    function showCookingStep() {
+      document.querySelector("#cooking-progress").textContent = `料理步驟 ${cookingIndex + 1}／${cookingSteps.length}`;
+      document.querySelector("#cooking-step").textContent = cookingSteps[cookingIndex];
+      cookPrev.disabled = cookingIndex === 0;
+      cookNext.textContent = cookingIndex === cookingSteps.length - 1 ? "完成料理" : "下一步";
+      cookingTitle.focus();
+    }
+
+    cookStart.addEventListener("click", () => {
+      cookingIndex = 0;
+      recipe.open = false;
+      cooking.hidden = false;
+      cookStart.hidden = true;
+      cookingTitle.textContent = "跟著步驟做";
+      showCookingStep();
+    });
+    cookPrev.addEventListener("click", () => {
+      if (cookingIndex > 0) cookingIndex -= 1;
+      showCookingStep();
+    });
+    cookNext.addEventListener("click", () => {
+      if (cookingIndex < cookingSteps.length - 1) {
+        cookingIndex += 1;
+        showCookingStep();
+      } else {
+        cooking.hidden = true;
+        cookingTitle.textContent = "料理完成了！";
+        cookStart.textContent = "再做一次";
+        cookStart.hidden = false;
+        cookingTitle.focus();
+      }
+    });
+
+    const recipe = document.querySelector("#recipe");
+    const title = document.querySelector("#practice-title");
+    const progress = document.querySelector("#progress");
+    const start = document.querySelector("#start");
+    const choices = document.querySelector("#choices");
+    const feedback = document.querySelector("#feedback");
+    const next = document.querySelector("#next");
+
+    const review = document.querySelector("#review");
+    let mistakes = [];
+
+    let answered = 0;
+    let correct = 0;
+
+    function showProgress() {
+      progress.textContent =
+        `本輪進度：已答 ${answered}／${questions.length} 題，答對 ${correct} 題`;
+    }
+
+    function checkAnswer(question, selected) {
+      const isCorrect = selected === question.answer;
+      answered += 1;
+      if (isCorrect) correct += 1;
+      else mistakes.push(question);
+
+      for (const button of choices.querySelectorAll("button")) {
+        button.disabled = true;
+      }
+
+      showProgress();
+      feedback.textContent = `${isCorrect ? "答對了！" : "再記一次。"}${question.tip}`;
+      next.textContent = answered === questions.length ? "看練習結果" : "下一題";
+      next.hidden = false;
+      next.focus();
+    }
+
+    function showQuestion() {
+      const question = questions[answered];
+      title.textContent = question.prompt;
+      feedback.textContent = "";
+      choices.replaceChildren();
+      next.hidden = true;
+
+      question.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = option;
+        button.addEventListener("click", () => checkAnswer(question, index));
+        choices.append(button);
+      });
+
+      title.focus();
+    }
+
+    start.addEventListener("click", () => {
+      answered = 0;
+      correct = 0;
+      mistakes = [];
+      review.replaceChildren();
+      review.hidden = true;
+      recipe.open = false;
+      start.hidden = true;
+      showProgress();
+      showQuestion();
+    });
+
+    next.addEventListener("click", () => {
+      if (answered < questions.length) {
+        showQuestion();
+        return;
+      }
+
+      choices.replaceChildren();
+      next.hidden = true;
+      title.textContent = "這一輪完成了";
+      latestPractice = { date: new Date().toISOString(), correct };
+      showLastPractice();
+      saveResults();
+      feedback.textContent = `你答對了 ${correct}／${questions.length} 題。${mistakes.length ? "下次下廚前，再看看這些步驟：" : "全部答對！你已記住順序，可以開始下廚了。"}`;
+      review.replaceChildren();
+      mistakes.forEach(question => {
+        const item = document.createElement("li");
+        item.textContent = question.tip;
+        review.append(item);
+      });
+      review.hidden = mistakes.length === 0;
+      start.textContent = "再練一輪";
+      start.hidden = false;
+      title.focus();
+    });
+  </script>
+</body>
+</html>
