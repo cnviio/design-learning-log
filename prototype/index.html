@@ -64,6 +64,7 @@
 
     summary { font-weight: bold; cursor: pointer; }
     #feedback { font-weight: bold; }
+    #cooking-step { font-size: 1.35rem; }
     [hidden] { display: none; }
   </style>
 </head>
@@ -95,6 +96,18 @@
       <button id="next" type="button" hidden>下一題</button>
     </section>
 
+    <section aria-labelledby="cooking-title">
+      <h2 id="cooking-title" tabindex="-1">開始下廚</h2>
+      <p>備好食材後，一次看一個步驟。也可以直接憑記憶試做。</p>
+      <button id="cook-start" type="button">開始逐步料理</button>
+      <div id="cooking" hidden>
+        <p id="cooking-progress" role="status"></p>
+        <p id="cooking-step"></p>
+        <button id="cook-prev" type="button">上一步</button>
+        <button id="cook-next" type="button">下一步</button>
+      </div>
+    </section>
+
     <details>
       <summary>番茄怎麼挑？切多了怎麼辦？</summary>
       <p>挑表皮完整、沒有發霉或滲汁的番茄。切剩的番茄用乾淨的密封盒冷藏，切開後兩小時內放進冰箱，隔天可以加進湯或炒菜。</p>
@@ -122,6 +135,47 @@
         tip: "把炒好的蛋倒回去拌勻，關火後再試味。"
       }
     ];
+
+    const cookingSteps = Array.from(document.querySelectorAll("#recipe li"), item => item.textContent);
+    const cooking = document.querySelector("#cooking");
+    const cookingTitle = document.querySelector("#cooking-title");
+    const cookStart = document.querySelector("#cook-start");
+    const cookPrev = document.querySelector("#cook-prev");
+    const cookNext = document.querySelector("#cook-next");
+    let cookingIndex = 0;
+
+    function showCookingStep() {
+      document.querySelector("#cooking-progress").textContent = `料理步驟 ${cookingIndex + 1}／${cookingSteps.length}`;
+      document.querySelector("#cooking-step").textContent = cookingSteps[cookingIndex];
+      cookPrev.disabled = cookingIndex === 0;
+      cookNext.textContent = cookingIndex === cookingSteps.length - 1 ? "完成料理" : "下一步";
+      cookingTitle.focus();
+    }
+
+    cookStart.addEventListener("click", () => {
+      cookingIndex = 0;
+      recipe.open = false;
+      cooking.hidden = false;
+      cookStart.hidden = true;
+      cookingTitle.textContent = "跟著步驟做";
+      showCookingStep();
+    });
+    cookPrev.addEventListener("click", () => {
+      if (cookingIndex > 0) cookingIndex -= 1;
+      showCookingStep();
+    });
+    cookNext.addEventListener("click", () => {
+      if (cookingIndex < cookingSteps.length - 1) {
+        cookingIndex += 1;
+        showCookingStep();
+      } else {
+        cooking.hidden = true;
+        cookingTitle.textContent = "料理完成了！";
+        cookStart.textContent = "再做一次";
+        cookStart.hidden = false;
+        cookingTitle.focus();
+      }
+    });
 
     const recipe = document.querySelector("#recipe");
     const title = document.querySelector("#practice-title");
